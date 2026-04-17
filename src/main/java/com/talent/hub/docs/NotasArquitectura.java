@@ -42,5 +42,13 @@ public class NotasArquitectura {
      * - List.of y Map.of crean configuraciones inmutables y más seguras.
      * - Java 21 añade getFirst(), getLast() y reversed() en sequenced collections,
      *   mejorando legibilidad y reduciendo errores de índice.
+     *
+     * Semana 4 - POO avanzada
+     * - En Java 8/11 la herencia abierta permitía extensiones no controladas.
+     * - En Java 17/21, sealed class restringe quién puede extender una jerarquía.
+     * - Esto protege mejor el dominio y hace más segura la API.
+     * - Los records permiten modelar datos inmutables con mucha menos verbosidad.
+     * - El pattern matching evita casting manual repetitivo frente al estilo legacy.
+     * - Las interfaces con default method permiten evolucionar contratos sin romper implementaciones previas.
      */
 }

@@ -1,6 +1,11 @@
 package com.talent.hub.service;
 
+import com.talent.hub.model.ConsultorExterno;
+import com.talent.hub.model.Desarrollador;
+import com.talent.hub.model.DesempenoReport;
 import com.talent.hub.model.Empleado;
+import com.talent.hub.model.Gerente;
+import com.talent.hub.model.Persona;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,17 +17,17 @@ public class EmpleadoService {
     private final HashMap<String, Empleado> empleadosPorId = new HashMap<>();
 
     public void cargarDatosIniciales() {
-        agregarEmpleado(new Empleado((byte) 2, (short) 1001, 24, 2_500_000L,
+        agregarEmpleado(new Desarrollador((byte) 2, (short) 1001, 24, 2_500_000L,
                 250_000.0f, 88.5, 'F', true,
-                "Laura Gómez", "EMP-001", 1, "laura@corp.com"));
+                "Laura Gómez", "EMP-001", 1, "laura@corp.com", "Java"));
 
-        agregarEmpleado(new Empleado((byte) 1, (short) 1002, 29, 3_200_000L,
+        agregarEmpleado(new Gerente((byte) 1, (short) 1002, 29, 3_200_000L,
                 300_000.0f, 91.0, 'M', true,
-                "Carlos Pérez", "EMP-002", 2, "carlos@corp.com"));
+                "Carlos Pérez", "EMP-002", 2, "carlos@corp.com", 15_000_000));
 
-        agregarEmpleado(new Empleado((byte) 3, (short) 1003, 31, 4_100_000L,
+        agregarEmpleado(new Desarrollador((byte) 3, (short) 1003, 31, 4_100_000L,
                 280_000.0f, 79.4, 'F', false,
-                "Ana Martínez", "EMP-003", 3, null));
+                "Ana Martínez", "EMP-003", 3, null, "Python"));
     }
 
     public void agregarEmpleado(Empleado empleado) {
@@ -78,12 +83,12 @@ public class EmpleadoService {
         }
 
         StringBuilder sb = new StringBuilder();
-        sb.append("Primer empleado: ").append(empleados.getFirst()).append(System.lineSeparator());
-        sb.append("Último empleado: ").append(empleados.getLast()).append(System.lineSeparator());
+        sb.append("Primer empleado: ").append(empleados.getFirst().getNombre()).append(System.lineSeparator());
+        sb.append("Último empleado: ").append(empleados.getLast().getNombre()).append(System.lineSeparator());
         sb.append(System.lineSeparator()).append("Lista en orden inverso:").append(System.lineSeparator());
 
         for (var emp : empleados.reversed()) {
-            sb.append(emp).append(System.lineSeparator());
+            sb.append(emp.getNombre()).append(" - ").append(emp.describirRol()).append(System.lineSeparator());
         }
 
         /*
@@ -110,7 +115,7 @@ public class EmpleadoService {
         return matriz;
     }
 
-    public String generarReporteDesempeno() {
+    public String generarReporteDesempenoSemana2() {
         if (empleados.isEmpty()) {
             return "No hay empleados registrados para generar matriz de desempeño.";
         }
@@ -141,6 +146,46 @@ public class EmpleadoService {
         }
 
         return sb.toString();
+    }
+
+    // Legacy Java 8/11: instanceof + casting manual
+    public String validarRolLegacy(Persona persona) {
+        if (persona instanceof Desarrollador) {
+            Desarrollador des = (Desarrollador) persona;
+            return "Legacy -> Desarrollador con lenguaje: " + des.getLenguajePrincipal();
+        } else if (persona instanceof Gerente) {
+            Gerente ger = (Gerente) persona;
+            return "Legacy -> Gerente con presupuesto: " + ger.getPresupuestoMensual();
+        } else if (persona instanceof ConsultorExterno) {
+            ConsultorExterno con = (ConsultorExterno) persona;
+            return "Legacy -> Consultor externo de: " + con.getEmpresaAsociada();
+        } else {
+            return "Legacy -> Otro tipo de persona: " + persona.describirRol();
+        }
+    }
+
+    // Java 17/21: Pattern Matching for instanceof
+    public String validarRolModerno(Persona persona) {
+        if (persona instanceof Desarrollador des) {
+            return "Moderno -> Desarrollador con lenguaje: " + des.getLenguajePrincipal();
+        } else if (persona instanceof Gerente ger) {
+            return "Moderno -> Gerente con presupuesto: " + ger.getPresupuestoMensual();
+        } else if (persona instanceof ConsultorExterno con) {
+            return "Moderno -> Consultor externo de: " + con.getEmpresaAsociada();
+        } else {
+            return "Moderno -> Otro tipo de persona: " + persona.describirRol();
+        }
+    }
+
+    public DesempenoReport generarReporteDesempeno(Empleado empleado) {
+        double promedio = (empleado.getPuntajeTest() + 100.0) / 2.0;
+        String feedback = promedio >= 90 ? "Desempeño sobresaliente" :
+                promedio >= 80 ? "Buen desempeño" : "Debe mejorar";
+        return new DesempenoReport(empleado.getIdEmpleado(), promedio, feedback);
+    }
+
+    public Persona crearConsultorDemo() {
+        return new ConsultorExterno("Marta Ruiz", 38, 'F', "Tech Advisory SAS");
     }
 
     private void reconstruirIndice() {

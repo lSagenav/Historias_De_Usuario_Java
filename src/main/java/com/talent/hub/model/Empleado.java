@@ -1,15 +1,14 @@
 package com.talent.hub.model;
 
-public class Empleado {
+import com.talent.hub.interfaces.Promocionable;
+
+public non-sealed class Empleado extends Persona implements Promocionable {
     private byte antiguedad;
     private short idEmpleado;
-    private int edad;
     private long salarioBase;
     private float bonoMensual;
     private double puntajeTest;
-    private char genero;
     private boolean esActivo;
-    private String nombre;
     private String idUnico;
     private int idSede;
     private String correoCorporativo;
@@ -18,15 +17,13 @@ public class Empleado {
                     float bonoMensual, double puntajeTest, char genero,
                     boolean esActivo, String nombre, String idUnico,
                     int idSede, String correoCorporativo) {
+        super(nombre, edad, genero);
         this.antiguedad = antiguedad;
         this.idEmpleado = idEmpleado;
-        this.edad = edad;
         this.salarioBase = salarioBase;
         this.bonoMensual = bonoMensual;
         this.puntajeTest = puntajeTest;
-        this.genero = genero;
         this.esActivo = esActivo;
-        this.nombre = nombre;
         this.idUnico = idUnico;
         this.idSede = idSede;
         this.correoCorporativo = correoCorporativo;
@@ -80,6 +77,37 @@ public class Empleado {
         }
     }
 
+    @Override
+    public double calcularBonoAscenso() {
+        double bono = puntajeTest >= 90 ? salarioBase * 0.15 : salarioBase * 0.08;
+        registrarLogPromocion(nombre);
+        return bono;
+    }
+
+    @Override
+    public String describirRol() {
+        return "Empleado general";
+    }
+
+    public String toDisplayString() {
+        return """
+                Nombre: %s
+                ID único: %s
+                ID empleado: %d
+                Edad: %d
+                Salario base: %d
+                Bono mensual: %.2f
+                Puntaje test: %.2f
+                Género: %c
+                Activo: %b
+                ID sede: %d
+                Rol: %s
+                """.formatted(
+                nombre, idUnico, idEmpleado, edad, salarioBase,
+                bonoMensual, puntajeTest, genero, esActivo, idSede, describirRol()
+        );
+    }
+
     public byte getAntiguedad() {
         return antiguedad;
     }
@@ -104,6 +132,7 @@ public class Empleado {
         return puntajeTest;
     }
 
+    @Override
     public char getGenero() {
         return genero;
     }
@@ -112,6 +141,7 @@ public class Empleado {
         return esActivo;
     }
 
+    @Override
     public String getNombre() {
         return nombre;
     }
